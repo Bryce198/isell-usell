@@ -11,3 +11,6 @@ wheels/
 
 # Private Information
 .env
+
+# Scripts
+run_app.sh
