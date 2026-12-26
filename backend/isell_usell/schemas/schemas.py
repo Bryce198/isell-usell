@@ -23,6 +23,7 @@ class PostCreate(BaseModel):
 
 class Post(BaseModel):
     id: UUID
+    user_id: UUID
     title: str
     content: str
     photo: str
