@@ -1,6 +1,7 @@
 from ..schemas.schemas import Post, PostCreate
 from fastapi import HTTPException, APIRouter, status, Response, Depends
 import uuid
+from datetime import date
 
 router = APIRouter(
     prefix="/posts",
@@ -18,6 +19,7 @@ posts = [
 for post in posts:
     post["id"] = str(uuid.uuid4())
     post["user_id"] = str(uuid.uuid4())
+    post["date_created"] = str(date.today())
 
 @router.get("/", response_model=list[Post], status_code=status.HTTP_200_OK)
 def get_posts():
@@ -25,7 +27,7 @@ def get_posts():
 
 @router.post("/", response_model=Post, status_code=status.HTTP_201_CREATED)
 def create_post(post: PostCreate):
-    if not post:
+    if post is None:
         return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, 
                              detail="Error: Could not process request")
 
@@ -33,7 +35,9 @@ def create_post(post: PostCreate):
 
     post_dict["id"] = str(uuid.uuid4())
     post_dict["user_id"] = str(uuid.uuid4())
+    post_dict["date_created"] = str(date.today())
 
     posts.append(post_dict)
 
     return post_dict
+

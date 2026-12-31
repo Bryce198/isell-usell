@@ -1,6 +1,7 @@
 from fastapi import FastAPI, status, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from .routes import posts, users
+from .db import get_database
 
 
 app = FastAPI()
@@ -14,6 +15,8 @@ app.add_middleware(
     allow_headers=['*'],
     allow_methods=['*'],
 )
+
+get_database()
 
 @app.get('/', status_code=status.HTTP_200_OK)
 def get_home():
