@@ -34,7 +34,8 @@ def create_user(user: UserCreate, conn: Annotated[Connection, Depends(get_databa
     with conn.cursor() as cursor:
        cursor.execute(
            """INSERT INTO public.users (first_name, last_name, email, password, username) 
-           VALUES (%s, %s, %s, %s, %s) RETURNING id, username, date_created""",
+           VALUES (%s, %s, %s, %s, %s) 
+           RETURNING id, username, date_created""",
            (user.first_name, user.last_name, user.email, hashed_password, str(user.username))
         )
 

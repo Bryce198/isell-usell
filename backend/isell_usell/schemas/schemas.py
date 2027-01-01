@@ -17,9 +17,14 @@ class User(BaseModel):
     id: UUID
     date_created: date
 
+class UserUpdate(BaseModel):
+    username: str | None
+    first_name: str | None
+    last_name: str | None
+
 class PostCreate(BaseModel):
     title: Annotated[str, Field(max_length=100)]
-    content: Annotated[str, Field(max_length=300)]
+    content: Annotated[str, Field(max_length=300)] | None = None
     photo: str
 
 class Post(BaseModel):
@@ -28,3 +33,8 @@ class Post(BaseModel):
     content: str
     photo: str
     date_created: date
+
+class PostUpdate(BaseModel):
+    title: str | None
+    content: str | None
+    photo: str | None
