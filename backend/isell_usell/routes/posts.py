@@ -1,6 +1,6 @@
 from ..schemas.schemas import Post, PostCreate
 from ..db import get_database
-from fastapi import HTTPException, APIRouter, status, Response, Depends
+from fastapi import HTTPException, APIRouter, status, Depends
 from typing import Annotated
 from psycopg import Connection
 
@@ -28,5 +28,21 @@ def get_posts(conn: Annotated[Connection, Depends(get_database)]):
     return posts
 
 @router.post("/", response_model=Post, status_code=status.HTTP_201_CREATED)
-def create_post(post: PostCreate):
-   pass
+def create_post(post: PostCreate, conn: Annotated[Connection, Depends(get_database)]):
+    with conn.cursor() as cursor:
+       cursor.execute(
+           """INSERT INTO public.posts (title, content, photo) VALUES (%s, %s, %s) RETURNING *""",
+           (post.title, post.content, post.photo)
+       )
+
+       created_post = cursor.fetchone()
+
+    conn.commit()
+
+    if created_post is None:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error: Could not create post"
+        )
+
+    return created_post

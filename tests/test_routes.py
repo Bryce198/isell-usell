@@ -1,9 +1,7 @@
 from datetime import date
 from uuid import uuid4
-
 import pytest
 from fastapi.testclient import TestClient
-
 from isell_usell.db import get_database
 from isell_usell.main import app
 from isell_usell.routes import users as users_route
