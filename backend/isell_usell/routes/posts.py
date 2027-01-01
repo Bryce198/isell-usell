@@ -1,43 +1,32 @@
 from ..schemas.schemas import Post, PostCreate
+from ..db import get_database
 from fastapi import HTTPException, APIRouter, status, Response, Depends
-import uuid
-from datetime import date
+from typing import Annotated
+from psycopg import Connection
+
 
 router = APIRouter(
     prefix="/posts",
     tags=["posts"],
 )
 
-posts = [
-    {
-        "title": "First Post",
-        "content": "This is my first post, please buy my clothes",
-        "photo": "Photo URL",
-    },
-]
-
-for post in posts:
-    post["id"] = str(uuid.uuid4())
-    post["user_id"] = str(uuid.uuid4())
-    post["date_created"] = str(date.today())
-
 @router.get("/", response_model=list[Post], status_code=status.HTTP_200_OK)
-def get_posts():
+def get_posts(conn: Annotated[Connection, Depends(get_database)]):
+    with conn.cursor() as cursor:
+        cursor.execute(
+            """SELECT * FROM public.posts"""
+        )
+
+        posts = cursor.fetchall()
+
+    if not posts:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Error: Could not retrieve the posts"
+        )
+
     return posts
 
 @router.post("/", response_model=Post, status_code=status.HTTP_201_CREATED)
 def create_post(post: PostCreate):
-    if post is None:
-        return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, 
-                             detail="Error: Could not process request")
-
-    post_dict = dict(post)
-
-    post_dict["id"] = str(uuid.uuid4())
-    post_dict["user_id"] = str(uuid.uuid4())
-    post_dict["date_created"] = str(date.today())
-
-    posts.append(post_dict)
-
-    return post_dict
-
+   pass

@@ -19,7 +19,7 @@ def get_users(conn: Annotated[Connection, Depends(get_database)]):
         
         users = cursor.fetchall()
 
-    if users is None:
+    if not users:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Error: Could not obtain users"

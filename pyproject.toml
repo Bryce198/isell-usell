@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
     "fastapi[standard]>=0.162.0",
+    "httpx>=0.29.0",
     "psycopg>=3.3.6",
     "pwdlib[argon2]>=0.3.1",
     "pyjwt>=2.15.1",
@@ -20,3 +21,8 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = "backend"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
