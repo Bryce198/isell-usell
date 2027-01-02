@@ -1,6 +1,6 @@
 from ..schemas.schemas import Post, PostCreate, PostUpdate
 from ..db import get_database
-from fastapi import HTTPException, APIRouter, status, Depends
+from fastapi import HTTPException, APIRouter, status, Depends, Response
 from typing import Annotated
 from psycopg import Connection
 from uuid import UUID
@@ -68,7 +68,30 @@ def update_post(id: UUID, post: PostUpdate, conn: Annotated[Connection, Depends(
     if updated_post is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Error: Could not find the requested post"
+            detail=f"Error: Could not find the requested post {id}"
         )
 
     return updated_post
+
+@router.delete(f"/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_post(id: UUID, conn: Annotated[Connection, Depends(get_database)]):
+    with conn.cursor() as cursor:
+        cursor.execute(
+            """DELETE FROM public.posts
+            WHERE id = %s
+            RETURNING *""",
+            (id,)
+        )
+
+        deleted_post = cursor.fetchone()
+
+        if deleted_post is not None:
+            conn.commit()
+
+    if deleted_post is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Error: Could not delete the post with id {id}."
+        )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
